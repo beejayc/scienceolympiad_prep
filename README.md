@@ -10,21 +10,36 @@ Turn raw event rules manuals, coaches' packets, and reference PDFs into an end-t
 
 ---
 
-## How the Prep Workflow Works
+## How the Agent Workflow Works
 
-```text
-Event Rules / Study PDFs (input/<event>/)
-   │
-   ├─► 1. pdf-topic-extractor ─────────► topics.json  [Human Review Gate]
-   │
-   ├─► 2. Per-Chapter Study Kit (parallelizable via /swarm)
-   │      ├─► chapter-research-writer ─► chapter.md
-   │      ├─► mcq-quiz-generator ──────► quiz_NN.pdf + answer_key_NN.pdf
-   │      └─► narrator-audio-generator ► audio_script.txt + chapter.mp3
-   │
-   └─► 3. Tournament Mock Exams (course-wide)
-          ├─► nc-olympiad-pattern-researcher ► exam_blueprint.json + chapter_inventory.json
-          └─► olympiad-mock-exam-generator ──► mock_exam_NN.pdf + mock_exam_NN_answer_key.pdf
+```mermaid
+flowchart TD
+    PDF["Event Rules & Study PDFs (input/event-slug/)"] --> P1["pdf-topic-extractor"]
+    P1 --> TJSON["topics.json"]
+    TJSON --> GATE{"Human Review Gate: Approve topics?"}
+    GATE -- "Edit / Refine" --> P1
+    GATE -- "Approved" --> ORCH["study-pipeline-orchestrator (Parallel /swarm Fan-Out)"]
+
+    subgraph CH ["Phase 2: Per-Chapter Study Kit"]
+        direction TB
+        W["chapter-research-writer"] --> MD["chapter.md"]
+        MD --> Q["mcq-quiz-generator"]
+        MD --> A["narrator-audio-generator"]
+        Q --> QPDF["quiz_NN.pdf + answer_key_NN.pdf"]
+        A --> MP3["audio_script.txt + chapter.mp3"]
+    end
+
+    ORCH --> W
+
+    subgraph EX ["Phase 3: NC Science Olympiad Mock Exams"]
+        direction TB
+        RES["nc-olympiad-pattern-researcher"] --> BP["exam_blueprint.json + chapter_inventory.json"]
+        BP --> GEN["olympiad-mock-exam-generator"]
+        GEN --> PDFS["mock_exam_NN.pdf + mock_exam_NN_answer_key.pdf"]
+    end
+
+    MD --> RES
+    MD --> GEN
 ```
 
 ---
