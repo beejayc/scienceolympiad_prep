@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ quiz_title }} — Practice Quiz</title>
+  <style>
+    @page {
+      size: letter;
+      margin: 0.7in 0.75in 0.8in 0.75in;
+      @bottom-left {
+        content: "{{ course_name }} • Chapter {{ chapter_number }}";
+        font-family: "DejaVu Sans", Arial, sans-serif;
+        font-size: 8.5pt;
+        color: #64748b;
+      }
+      @bottom-right {
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: "DejaVu Sans", Arial, sans-serif;
+        font-size: 8.5pt;
+        color: #64748b;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "DejaVu Sans", Arial, sans-serif;
+      color: #0f172a;
+      font-size: 10.5pt;
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .student-bar {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      border-bottom: 1.5px solid #cbd5e1;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      font-size: 9.5pt;
+    }
+
+    .student-field {
+      flex: 1;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .student-field.short {
+      flex: 0.55;
+    }
+
+    .student-field label {
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    .student-field .line {
+      flex: 1;
+      border-bottom: 1px solid #475569;
+      height: 14px;
+    }
+
+    .header-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-left: 5px solid #2563eb;
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+
+    .kicker {
+      font-size: 8.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #2563eb;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-size: 16pt;
+      margin: 0 0 4px 0;
+      color: #0f172a;
+    }
+
+    .subtitle {
+      font-size: 9.5pt;
+      color: #475569;
+      margin: 0 0 8px 0;
+    }
+
+    .instructions {
+      font-size: 9.5pt;
+      color: #1e293b;
+      margin: 0;
+      padding-top: 6px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    .question-card {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+    }
+
+    .question-prompt {
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      color: #0f172a;
+    }
+
+    .q-num {
+      color: #2563eb;
+      margin-right: 4px;
+    }
+
+    .choices {
+      list-style: none;
+      margin: 0;
+      padding: 0 0 0 8px;
+    }
+
+    .choices li {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 5px;
+    }
+
+    .bubble {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border: 1.5px solid #475569;
+      border-radius: 50%;
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #334155;
+      flex-shrink: 0;
+    }
+
+    .choice-text {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="student-bar">
+    <div class="student-field">
+      <label>Name:</label><span class="line"></span>
+    </div>
+    <div class="student-field short">
+      <label>Date:</label><span class="line"></span>
+    </div>
+    <div class="student-field short">
+      <label>Score:</label><span class="line"></span><span>/ {{ questions | length }}</span>
+    </div>
+  </div>
+
+  <div class="header-box">
+    <div class="kicker">
+      {{ course_name }} &bull; Chapter {{ chapter_number }}
+      {% if total_quizzes_in_chapter > 1 %}
+        &bull; Quiz {{ quiz_number }} of {{ total_quizzes_in_chapter }}
+      {% endif %}
+    </div>
+    <h1>{{ quiz_title }}</h1>
+    <p class="subtitle">Chapter: {{ chapter_title }}</p>
+    <p class="instructions"><strong>Directions:</strong> {{ instructions }}</p>
+  </div>
+
+  {% for q in questions %}
+  <div class="question-card">
+    <p class="question-prompt"><span class="q-num">{{ q.number }}.</span> {{ q.prompt }}</p>
+    <ul class="choices">
+      {% for letter in ["A", "B", "C", "D"] %}
+      <li>
+        <span class="bubble">{{ letter }}</span>
+        <span class="choice-text">{{ q.choices[letter] }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+</body>
+</html>

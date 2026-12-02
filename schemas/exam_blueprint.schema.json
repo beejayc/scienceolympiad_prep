@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://study-pipeline.local/schemas/exam_blueprint.schema.json",
+  "title": "OlympiadExamBlueprint",
+  "description": "NC Science Olympiad (Division B) exam pattern blueprint researched from official rules and past tournament papers.",
+  "type": "object",
+  "required": [
+    "course_name",
+    "event_name",
+    "division",
+    "organization",
+    "time_limit_minutes",
+    "team_size",
+    "allowed_materials",
+    "tiebreaker_protocol",
+    "sections",
+    "question_type_mix",
+    "past_exam_patterns",
+    "sources"
+  ],
+  "properties": {
+    "course_name": { "type": "string", "minLength": 1 },
+    "event_name": { "type": "string", "minLength": 1 },
+    "division": {
+      "type": "string",
+      "enum": ["Division B", "Division A", "Division C"]
+    },
+    "organization": { "type": "string", "minLength": 1 },
+    "season_year": { "type": "string" },
+    "time_limit_minutes": { "type": "integer", "minimum": 15, "maximum": 120 },
+    "team_size": { "type": "integer", "minimum": 1, "maximum": 4 },
+    "allowed_materials": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "tiebreaker_protocol": { "type": "string", "minLength": 1 },
+    "target_question_count": {
+      "type": "object",
+      "required": ["min", "max"],
+      "properties": {
+        "min": { "type": "integer", "minimum": 10 },
+        "max": { "type": "integer", "minimum": 10 }
+      },
+      "additionalProperties": false
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "part_label",
+          "title",
+          "weight_percent",
+          "mapped_chapters",
+          "typical_question_types",
+          "focus_notes"
+        ],
+        "properties": {
+          "part_label": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "weight_percent": { "type": "number", "minimum": 1, "maximum": 100 },
+          "mapped_chapters": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "integer", "minimum": 1 }
+          },
+          "typical_question_types": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": [
+                "mcq",
+                "true_false",
+                "matching",
+                "fill_blank",
+                "short_answer",
+                "data_analysis",
+                "calculation"
+              ]
+            }
+          },
+          "focus_notes": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "question_type_mix": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["question_type", "target_percent", "ncso_style_notes"],
+        "properties": {
+          "question_type": {
+            "type": "string",
+            "enum": [
+              "mcq",
+              "true_false",
+              "matching",
+              "fill_blank",
+              "short_answer",
+              "data_analysis",
+              "calculation"
+            ]
+          },
+          "target_percent": { "type": "number", "minimum": 1, "maximum": 100 },
+          "ncso_style_notes": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "past_exam_patterns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["pattern_name", "description", "example_stem_template"],
+        "properties": {
+          "pattern_name": { "type": "string", "minLength": 1 },
+          "tournament_level": { "type": "string" },
+          "description": { "type": "string", "minLength": 1 },
+          "example_stem_template": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["title", "url"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1 },
+          "url": { "type": "string", "minLength": 1 },
+          "notes": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

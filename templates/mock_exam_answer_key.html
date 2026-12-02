@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ exam_title }} — Answer Key &amp; Scoring Rubric</title>
+  <style>
+    @page {
+      size: letter;
+      margin: 0.65in 0.7in 0.75in 0.7in;
+      @bottom-left {
+        content: "ANSWER KEY • {{ organization }} • {{ division }} • {{ event_name }} (Exam #{{ exam_number }})";
+        font-family: "DejaVu Sans", Arial, sans-serif;
+        font-size: 8pt;
+        color: #64748b;
+      }
+      @bottom-right {
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: "DejaVu Sans", Arial, sans-serif;
+        font-size: 8pt;
+        color: #64748b;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "DejaVu Sans", Arial, sans-serif;
+      color: #0f172a;
+      font-size: 9.5pt;
+      line-height: 1.42;
+      margin: 0;
+    }
+
+    .header-box {
+      background: #f0fdf4;
+      border: 1.5px solid #bbf7d0;
+      border-left: 6px solid #16a34a;
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+
+    .kicker {
+      font-size: 8.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #15803d;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-size: 15.5pt;
+      margin: 0 0 4px 0;
+      color: #0f172a;
+    }
+
+    .subtitle {
+      font-size: 9pt;
+      color: #475569;
+      margin: 0;
+    }
+
+    h2 {
+      font-size: 11.5pt;
+      color: #1e293b;
+      border-bottom: 1.5px solid #cbd5e1;
+      padding-bottom: 4px;
+      margin: 16px 0 10px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    h3 {
+      font-size: 10.5pt;
+      color: #166534;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      padding: 5px 10px;
+      margin: 14px 0 8px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+      font-size: 8.5pt;
+    }
+
+    th,
+    td {
+      border: 1px solid #cbd5e1;
+      padding: 4px 7px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #1e293b;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .tb-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-left: 4px solid #d97706;
+      border-radius: 5px;
+      padding: 9px 12px;
+      margin-bottom: 14px;
+      font-size: 8.8pt;
+    }
+
+    .tb-box p {
+      margin: 0 0 6px 0;
+    }
+
+    .answer-card {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      margin-bottom: 10px;
+      padding: 9px 11px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+    }
+
+    .answer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 5px;
+    }
+
+    .prompt {
+      font-weight: 700;
+      margin: 0;
+      flex: 1;
+      color: #0f172a;
+    }
+
+    .badges {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-pts {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 8pt;
+      font-weight: 700;
+    }
+
+    .badge-tb {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 8pt;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+
+    .source-tag {
+      font-size: 8pt;
+      color: #64748b;
+      margin: 0 0 5px 0;
+    }
+
+    .correct-line {
+      font-size: 9.2pt;
+      color: #166534;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 4px;
+      padding: 4px 8px;
+      margin: 0 0 5px 0;
+    }
+
+    .accepted-line {
+      font-size: 8.5pt;
+      color: #0f766e;
+      margin: 0 0 4px 0;
+    }
+
+    .rubric-line {
+      font-size: 8.6pt;
+      color: #1e40af;
+      margin: 0 0 4px 0;
+    }
+
+    .explanation {
+      font-size: 9pt;
+      color: #334155;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="header-box">
+    <div class="kicker">
+      Answer Key &amp; Scoring Rubric &bull; {{ organization }} &bull; {{ division }} &bull; {{ tournament_level }} Exam #{{ exam_number }}
+    </div>
+    <h1>{{ exam_title }}</h1>
+    <p class="subtitle">
+      Event: {{ event_name }} &bull; {{ total_questions }} Questions &bull; {{ total_points }} Total Points &bull; Time Limit: {{ time_limit_minutes }} Minutes
+    </p>
+  </div>
+
+  {% if tiebreakers %}
+  <div class="tb-box">
+    <p><strong>Tiebreaker Protocol:</strong> {{ tiebreaker_protocol }}</p>
+    <p>
+      <strong>Tiebreaker Order:</strong>
+      {% for tb in tiebreakers %}
+      TB #{{ tb.order }} = Q{{ tb.number }} ({{ tb.points }} pts){% if not loop.last %} &rarr; {% endif %}
+      {% endfor %}
+    </p>
+  </div>
+  {% endif %}
+
+  <h2>Quick Reference Answer Key</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 6%;">Q#</th>
+        <th style="width: 11%;">Section</th>
+        <th style="width: 13%;">Type</th>
+        <th style="width: 7%;">Pts</th>
+        <th style="width: 7%;">TB</th>
+        <th>Correct Answer</th>
+        <th style="width: 24%;">Markdown Source</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for section in sections %}
+      {% for q in section.questions %}
+      <tr>
+        <td><strong>{{ q.number }}</strong></td>
+        <td>{{ section.part_label }}</td>
+        <td>{{ q.type }}</td>
+        <td>{{ format_points(q.points) }}</td>
+        <td>{% if q.is_tiebreaker %}#{{ q.tiebreaker_order }}{% else %}&mdash;{% endif %}</td>
+        <td><strong>{{ q.correct_answer }}</strong></td>
+        <td>Ch {{ q.chapter_number }}: {{ q.source_section }}</td>
+      </tr>
+      {% endfor %}
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Markdown Chapter &amp; Section Coverage Audit</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 12%;">Chapter</th>
+        <th>Covered Markdown Sections</th>
+        <th style="width: 22%;">Question Numbers</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in coverage_rows %}
+      <tr>
+        <td><strong>Chapter {{ row.chapter_number }}</strong></td>
+        <td>{{ row.sections | join(", ") }}</td>
+        <td>{{ row.question_numbers | join(", ") }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Detailed Solutions &amp; Grading Rubrics</h2>
+  {% for section in sections %}
+  <h3>{{ section.part_label }}: {{ section.title }}</h3>
+  {% for q in section.questions %}
+  <div class="answer-card">
+    <div class="answer-top">
+      <p class="prompt">{{ q.number }}. {{ q.prompt }}</p>
+      <div class="badges">
+        <span class="badge-pts">{{ format_points(q.points) }} {% if q.points == 1 %}pt{% else %}pts{% endif %}</span>
+        {% if q.is_tiebreaker %}
+        <span class="badge-tb">TB #{{ q.tiebreaker_order }}</span>
+        {% endif %}
+      </div>
+    </div>
+    <p class="source-tag">
+      Type: {{ q.type }} &bull; Source: Chapter {{ q.chapter_number }} &mdash; {{ q.source_section }}
+    </p>
+    <p class="correct-line">
+      <strong>Correct Answer:</strong> {{ q.correct_answer }}
+      {% if q.type == "mcq" and q.choices and q.correct_answer in q.choices %}
+      &mdash; {{ q.choices[q.correct_answer] }}
+      {% endif %}
+    </p>
+    {% if q.accepted_answers %}
+    <p class="accepted-line">
+      <strong>Also Accept:</strong> {{ q.accepted_answers | join(" | ") }}
+    </p>
+    {% endif %}
+    {% if q.grading_rubric %}
+    <p class="rubric-line">
+      <strong>Scoring Rubric:</strong> {{ q.grading_rubric }}
+    </p>
+    {% endif %}
+    <p class="explanation">
+      <strong>Why / Solution:</strong> {{ q.explanation }}
+    </p>
+  </div>
+  {% endfor %}
+  {% endfor %}
+</body>
+</html>

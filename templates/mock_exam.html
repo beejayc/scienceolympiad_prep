@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ exam_title }} — {{ organization }} ({{ division }})</title>
+  <style>
+    @page {
+      size: letter;
+      margin: 0.65in 0.7in 0.75in 0.7in;
+      @bottom-left {
+        content: "{{ organization }} • {{ division }} • {{ event_name }} (Exam #{{ exam_number }})";
+        font-family: "DejaVu Sans", Arial, sans-serif;
+        font-size: 8pt;
+        color: #64748b;
+      }
+      @bottom-right {
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: "DejaVu Sans", Arial, sans-serif;
+        font-size: 8pt;
+        color: #64748b;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "DejaVu Sans", Arial, sans-serif;
+      color: #0f172a;
+      font-size: 10pt;
+      line-height: 1.42;
+      margin: 0;
+    }
+
+    .team-grid {
+      display: table;
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 8px 6px;
+      margin: -6px -8px 12px -8px;
+      font-size: 9pt;
+    }
+
+    .team-row {
+      display: table-row;
+    }
+
+    .team-cell {
+      display: table-cell;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 6px 10px;
+      background: #f8fafc;
+      vertical-align: bottom;
+    }
+
+    .team-cell label {
+      font-weight: 700;
+      color: #334155;
+      margin-right: 6px;
+    }
+
+    .score-cell {
+      width: 24%;
+      text-align: right;
+      font-weight: 700;
+      color: #1e3a8a;
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+
+    .header-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-left: 6px solid #1d4ed8;
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .kicker {
+      font-size: 8.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #1d4ed8;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-size: 16pt;
+      margin: 0 0 6px 0;
+      color: #0f172a;
+    }
+
+    .meta-pills {
+      margin: 6px 0 10px 0;
+    }
+
+    .pill {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #1e3a8a;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 8.5pt;
+      font-weight: 700;
+      margin-right: 6px;
+      margin-bottom: 4px;
+    }
+
+    .rules-box {
+      font-size: 9pt;
+      color: #1e293b;
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 8px;
+      margin-top: 8px;
+    }
+
+    .rules-box p {
+      margin: 4px 0;
+    }
+
+    .rules-box ul {
+      margin: 4px 0 6px 18px;
+      padding: 0;
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 16px 0;
+      font-size: 8.8pt;
+    }
+
+    .summary-table th,
+    .summary-table td {
+      border: 1px solid #cbd5e1;
+      padding: 5px 8px;
+      text-align: left;
+    }
+
+    .summary-table th {
+      background: #1e293b;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .summary-table tr.total-row td {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+
+    .section-banner {
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-left: 5px solid #1d4ed8;
+      border-radius: 6px;
+      padding: 9px 12px;
+      margin: 18px 0 12px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .section-banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .section-banner h2 {
+      font-size: 12pt;
+      margin: 0;
+      color: #1e3a8a;
+    }
+
+    .section-pts {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #1d4ed8;
+      white-space: nowrap;
+    }
+
+    .section-instructions {
+      font-size: 9pt;
+      color: #334155;
+      margin: 5px 0 0 0;
+    }
+
+    .scenario-box {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-left: 4px solid #ca8a04;
+      border-radius: 5px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .scenario-title {
+      font-weight: 700;
+      font-size: 9.5pt;
+      color: #854d0e;
+      margin: 0 0 4px 0;
+    }
+
+    .scenario-desc {
+      font-size: 9.2pt;
+      margin: 0 0 8px 0;
+      color: #1e293b;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 6px 0;
+      font-size: 8.5pt;
+    }
+
+    .data-table caption {
+      text-align: left;
+      font-weight: 700;
+      font-size: 8.5pt;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    .data-table th,
+    .data-table td {
+      border: 1px solid #94a3b8;
+      padding: 4px 7px;
+      text-align: left;
+    }
+
+    .data-table th {
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .question-card {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      margin-bottom: 13px;
+      padding: 9px 11px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+    }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .q-prompt {
+      font-weight: 700;
+      margin: 0;
+      flex: 1;
+      color: #0f172a;
+    }
+
+    .q-num {
+      color: #1d4ed8;
+      margin-right: 4px;
+    }
+
+    .q-badges {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pts-badge {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 8pt;
+      font-weight: 700;
+    }
+
+    .tb-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 8pt;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+
+    .choices {
+      list-style: none;
+      margin: 4px 0 0 0;
+      padding: 0 0 0 6px;
+    }
+
+    .choices li {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      margin-bottom: 4px;
+    }
+
+    .bubble {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      border: 1.5px solid #475569;
+      border-radius: 50%;
+      font-size: 8pt;
+      font-weight: 700;
+      color: #334155;
+      flex-shrink: 0;
+    }
+
+    .tf-row {
+      display: flex;
+      gap: 28px;
+      padding-left: 8px;
+      margin-top: 6px;
+      font-weight: 700;
+      font-size: 9.5pt;
+    }
+
+    .tf-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .matching-grid {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 9pt;
+    }
+
+    .matching-grid th {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 4px 8px;
+      text-align: left;
+      font-size: 8.5pt;
+      color: #334155;
+    }
+
+    .matching-grid td {
+      border: 1px solid #e2e8f0;
+      padding: 5px 8px;
+      vertical-align: top;
+      width: 50%;
+    }
+
+    .match-blank {
+      display: inline-block;
+      width: 34px;
+      border-bottom: 1.5px solid #334155;
+      margin-right: 6px;
+    }
+
+    .response-line {
+      border-bottom: 1px solid #94a3b8;
+      height: 22px;
+      margin-top: 4px;
+    }
+
+    .work-box {
+      border: 1px dashed #94a3b8;
+      border-radius: 4px;
+      min-height: 64px;
+      padding: 5px 8px;
+      margin-top: 6px;
+      font-size: 8pt;
+      color: #64748b;
+    }
+
+    .final-answer-row {
+      margin-top: 8px;
+      font-size: 9pt;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .final-answer-blank {
+      display: inline-block;
+      width: 220px;
+      border-bottom: 1.5px solid #334155;
+      margin-left: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="team-grid">
+    <div class="team-row">
+      <div class="team-cell"><label>School / Team Name:</label></div>
+      <div class="team-cell" style="width: 22%;"><label>Team #:</label></div>
+      <div class="team-cell score-cell">Score: ______ / {{ total_points }}</div>
+    </div>
+    <div class="team-row">
+      <div class="team-cell"><label>Student 1:</label></div>
+      <div class="team-cell" colspan="2"><label>Student 2:</label></div>
+    </div>
+  </div>
+
+  <div class="header-box">
+    <div class="kicker">
+      {{ organization }} &bull; {{ division }} &bull; {{ tournament_level }} Practice Exam #{{ exam_number }}
+    </div>
+    <h1>{{ exam_title }}</h1>
+    <div class="meta-pills">
+      <span class="pill">Event: {{ event_name }}</span>
+      <span class="pill">Time Limit: {{ time_limit_minutes }} Minutes</span>
+      <span class="pill">Questions: {{ total_questions }}</span>
+      <span class="pill">Total Points: {{ total_points }}</span>
+    </div>
+    <div class="rules-box">
+      <p><strong>General Directions:</strong> {{ general_instructions }}</p>
+      <p><strong>Allowed Materials:</strong></p>
+      <ul>
+        {% for item in allowed_materials %}
+        <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+      <p><strong>Tiebreaker Protocol:</strong> {{ tiebreaker_protocol }}</p>
+    </div>
+  </div>
+
+  <table class="summary-table">
+    <thead>
+      <tr>
+        <th style="width: 14%;">Section</th>
+        <th>Topic Area</th>
+        <th style="width: 14%;">Questions</th>
+        <th style="width: 16%;">Points</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for sec in section_summaries %}
+      <tr>
+        <td><strong>{{ sec.part_label }}</strong></td>
+        <td>{{ sec.title }}</td>
+        <td>{{ sec.question_count }}</td>
+        <td>{{ sec.points }} pts{% if sec.weight_percent %} ({{ sec.weight_percent }}%){% endif %}</td>
+      </tr>
+      {% endfor %}
+      <tr class="total-row">
+        <td colspan="2">Total Written Exam</td>
+        <td>{{ total_questions }}</td>
+        <td>{{ total_points }} pts</td>
+      </tr>
+    </tbody>
+  </table>
+
+  {% for section in sections %}
+  {% set sec_idx = loop.index0 %}
+  <div class="section-banner">
+    <div class="section-banner-top">
+      <h2>{{ section.part_label }}: {{ section.title }}</h2>
+      <span class="section-pts">
+        {{ section_summaries[sec_idx].points }} Points
+        {% if section.weight_percent %}&bull; ~{{ section.weight_percent }}%{% endif %}
+      </span>
+    </div>
+    <p class="section-instructions">{{ section.instructions }}</p>
+  </div>
+
+  {% if section.scenario_context %}
+  <div class="scenario-box">
+    <p class="scenario-title">Scenario &amp; Field Data: {{ section.scenario_context.title }}</p>
+    <p class="scenario-desc">{{ section.scenario_context.description }}</p>
+    {% if section.scenario_context.data_table %}
+    <table class="data-table">
+      {% if section.scenario_context.data_table.caption %}
+      <caption>{{ section.scenario_context.data_table.caption }}</caption>
+      {% endif %}
+      <thead>
+        <tr>
+          {% for h in section.scenario_context.data_table.headers %}
+          <th>{{ h }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in section.scenario_context.data_table.rows %}
+        <tr>
+          {% for cell in row %}
+          <td>{{ cell }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% for q in section.questions %}
+  <div class="question-card">
+    <div class="q-header">
+      <p class="q-prompt"><span class="q-num">{{ q.number }}.</span> {{ q.prompt }}</p>
+      <div class="q-badges">
+        <span class="pts-badge">{{ format_points(q.points) }} {% if q.points == 1 %}pt{% else %}pts{% endif %}</span>
+        {% if q.is_tiebreaker %}
+        <span class="tb-badge">TB #{{ q.tiebreaker_order }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if q.data_table %}
+    <table class="data-table">
+      {% if q.data_table.caption %}
+      <caption>{{ q.data_table.caption }}</caption>
+      {% endif %}
+      <thead>
+        <tr>
+          {% for h in q.data_table.headers %}
+          <th>{{ h }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in q.data_table.rows %}
+        <tr>
+          {% for cell in row %}
+          <td>{{ cell }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+
+    {% if q.type == "mcq" %}
+    <ul class="choices">
+      {% for letter in ["A", "B", "C", "D"] %}
+      <li>
+        <span class="bubble">{{ letter }}</span>
+        <span>{{ q.choices[letter] }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+
+    {% elif q.type == "true_false" %}
+    <div class="tf-row">
+      <span class="tf-option"><span class="bubble">T</span> True</span>
+      <span class="tf-option"><span class="bubble">F</span> False</span>
+    </div>
+
+    {% elif q.type == "matching" %}
+    <table class="matching-grid">
+      <thead>
+        <tr>
+          <th>Column A (Write matching letter on the blank)</th>
+          <th>Column B (Options)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% set max_len = [q.matching_items.stems|length, q.matching_items.options|length]|max %}
+        {% for i in range(max_len) %}
+        <tr>
+          <td>
+            {% if i < q.matching_items.stems|length %}
+            <span class="match-blank"></span><strong>{{ q.matching_items.stems[i].label }}.</strong> {{ q.matching_items.stems[i].text }}
+            {% endif %}
+          </td>
+          <td>
+            {% if i < q.matching_items.options|length %}
+            <strong>{{ q.matching_items.options[i].letter }}.</strong> {{ q.matching_items.options[i].text }}
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% elif q.type == "fill_blank" %}
+    <div class="final-answer-row">
+      Answer: <span class="final-answer-blank"></span>
+    </div>
+
+    {% elif q.type == "calculation" %}
+    <div class="work-box">Show your formula, calculations, and units here:</div>
+    <div class="final-answer-row">
+      Final Answer (include units): <span class="final-answer-blank"></span>
+    </div>
+
+    {% else %}
+    {% set line_count = q.response_lines if q.response_lines else 3 %}
+    {% for _ in range(line_count) %}
+    <div class="response-line"></div>
+    {% endfor %}
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% endfor %}
+</body>
+</html>
